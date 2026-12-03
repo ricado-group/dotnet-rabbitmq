@@ -47,8 +47,7 @@ updates:
       day: "monday"
       time: "07:00"
       timezone: "Pacific/Auckland"
-    # A RabbitMQ.Client major (e.g. 7.x, which is async throughout) changes how this library behaves, so it arrives as
-    # its own pull request rather than in the minor and patch group.
+    # Any other major arrives as its own pull request rather than in the minor and patch group.
     groups:
       nuget-minor-and-patch:
         applies-to: version-updates
@@ -61,3 +60,9 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
+    # RabbitMQ.Client 7.x is async throughout and changes this library's public API, so moving to a new major is a
+    # deliberate migration rather than a Dependabot pull request. Minor, patch and security updates within the current
+    # major still arrive. Remove this ignore when starting the migration.
+    ignore:
+      - dependency-name: "RabbitMQ.Client"
+        update-types: ["version-update:semver-major"]
