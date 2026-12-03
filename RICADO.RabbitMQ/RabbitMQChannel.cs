@@ -710,7 +710,9 @@ namespace RICADO.RabbitMQ
 
             try
             {
-                _channel.Close();
+                // Abort still sends a Channel Close to the Broker, but unlike Close() it swallows failures. In RabbitMQ.Client 6.x Close()
+                // discards the Task of an async Close, so a Timeout (e.g. the Connection was lost) surfaced later as an Unobserved Task Exception
+                _channel.Abort();
             }
             catch
             {
