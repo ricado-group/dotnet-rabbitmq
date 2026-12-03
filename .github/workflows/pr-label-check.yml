@@ -1,0 +1,21 @@
+name: "Pull Request - Label Check"
+
+# Fails (and comments on the pull request) unless exactly one of `version:major`, `version:minor`, `version:patch` or
+# `version:none` is applied. Dependabot pull requests are skipped by the shared workflow.
+#
+# `opened` is left to pr-open.yml's comment, so this check first runs on a label change, push or reopen. Master has no
+# branch protection, so a failing or missing check does not block merging on its own: make "Check Labels" a required
+# status check on master to enforce it.
+on:
+  pull_request:
+    branches:
+      - master
+    types: [ reopened, labeled, unlabeled, synchronize ]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check-labels:
+    uses: ricado-group/common-workflows/.github/workflows/pr-label-check.yml@v1
