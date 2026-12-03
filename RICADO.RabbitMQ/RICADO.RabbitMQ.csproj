@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFrameworks>net10.0;net8.0;netstandard2.0</TargetFrameworks>
     <LangVersion>9.0</LangVersion>
-    <Version>3.1.0</Version>
+    <Version>3.1.1</Version>
     <Authors>RICADO</Authors>
     <Company>RICADO Limited</Company>
     <Description>A RabbitMQ Helper and Extensions Library utilizing RabbitMQ.Client for .NET 8+ and .NET Standard 2.0 Applications</Description>
