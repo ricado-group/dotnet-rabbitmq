@@ -1,0 +1,31 @@
+name: "Pull Request - Merge"
+
+# When a pull request labelled `version:major`, `version:minor` or `version:patch` is merged into master, the shared
+# workflow works out the next version from the latest tag, commits the version bump to master and pushes the new tag.
+# The tag push then runs main.yml's publish job, which packs that version and publishes it to GitHub Packages and
+# NuGet, and creates the GitHub Release. A pull request labelled `version:none` (or with no `version:` label) is
+# merged without a release.
+#
+# The bump and tag are pushed by the RICADO Release Automation GitHub App rather than GITHUB_TOKEN, because pushes
+# made with GITHUB_TOKEN do not trigger other workflows such as main.yml.
+on:
+  pull_request:
+    branches:
+      - master
+    types:
+      - closed
+
+permissions:
+  contents: write
+
+jobs:
+  merge:
+    uses: ricado-group/common-workflows/.github/workflows/pr-merge.yml@v1
+    with:
+      # Bumps <Version> in RICADO.RabbitMQ/RICADO.RabbitMQ.csproj to the new version on master before tagging, so the
+      # assembly built from the tag reports the released version (the package version itself is taken from the tag).
+      # Only a <Version> that matches the latest tag is replaced, so don't bump <Version> by hand in a pull request.
+      projectType: dotnet
+      gra-app-client-id: ${{ vars.GRA_APP_CLIENT_ID }}
+    secrets:
+      gra-app-private-key: ${{ secrets.GRA_APP_PRIVATE_KEY }}

@@ -7,15 +7,35 @@ registries:
     type: nuget-feed
     url: https://nuget.pkg.github.com/ricado-group/index.json
     token: ${{ secrets.GH_PACKAGES_PAT }}
+# Every ecosystem is checked weekly, on Monday at 07:00 New Zealand time. Every Dependabot pull request runs the build
+# and needs a review, so each ecosystem's updates arrive grouped: one pull request for all minor and patch version
+# updates, one per major version update so a breaking change is reviewed on its own, and one for all security updates.
+# A group's pull request is opened only when a dependency in it has an update, and Dependabot keeps updating that pull
+# request rather than opening new ones.
 updates:
   # Maintain dependencies for GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+      day: "monday"
       time: "07:00"
       timezone: "Pacific/Auckland"
-  
+    # The actions are referenced by major tag (actions/checkout@v6), so most of their updates are majors and still
+    # arrive one pull request per action.
+    groups:
+      github-actions-minor-and-patch:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      github-actions-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+
   # Maintain dependencies for NuGet Packages
   - package-ecosystem: "nuget"
     directory: "/"
@@ -23,6 +43,21 @@ updates:
       - nuget-default
       - nuget-github
     schedule:
-      interval: "daily"
+      interval: "weekly"
+      day: "monday"
       time: "07:00"
       timezone: "Pacific/Auckland"
+    # A RabbitMQ.Client major (e.g. 7.x, which is async throughout) changes how this library behaves, so it arrives as
+    # its own pull request rather than in the minor and patch group.
+    groups:
+      nuget-minor-and-patch:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      nuget-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
